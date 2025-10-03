@@ -6,7 +6,7 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f2f2f2;
+      background: linear-gradient(135deg, #74ebd5, #ACB6E5);
       display: flex;
       justify-content: center;
       align-items: center;
@@ -15,24 +15,35 @@
     }
     .container {
       background: white;
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 0 15px rgba(0,0,0,0.2);
-      width: 320px;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.25);
+      width: 350px;
       text-align: center;
+      animation: fadeIn 0.5s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h2 {
+      margin-bottom: 15px;
+      color: #333;
     }
     input[type="text"], button {
       width: 90%;
-      padding: 10px;
-      margin: 8px 0;
+      padding: 12px;
+      margin: 10px 0;
       border: 1px solid #ccc;
-      border-radius: 6px;
+      border-radius: 8px;
+      font-size: 16px;
     }
     button {
       background: #007bff;
       color: white;
       font-weight: bold;
       cursor: pointer;
+      transition: background 0.3s;
     }
     button:hover {
       background: #0056b3;
@@ -43,14 +54,16 @@
     .calc-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      gap: 10px;
     }
     .calc-grid button {
       padding: 15px;
-      font-size: 16px;
-      background: #eee;
+      font-size: 18px;
+      background: #f1f1f1;
       border: 1px solid #ccc;
-      border-radius: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
     }
     .calc-grid button:hover {
       background: #ddd;
@@ -66,6 +79,7 @@
       margin: 10px 0;
       color: red;
       font-weight: bold;
+      min-height: 20px;
     }
   </style>
 </head>
@@ -73,7 +87,7 @@
   <div class="container">
     <!-- License Form -->
     <div id="license-form">
-      <h2>Enter License Key</h2>
+      <h2>🔑 Enter License Key</h2>
       <input type="text" id="licenseKey" placeholder="Enter your license key">
       <button onclick="verifyLicense()">Verify</button>
       <p id="message"></p>
@@ -81,9 +95,9 @@
 
     <!-- Calculator -->
     <div id="calculator">
-      <h2>Calculator</h2>
+      <h2>🧮 Calculator</h2>
       <input type="text" id="calcDisplay" readonly 
-             style="width: 95%; padding: 10px; margin-bottom: 10px; text-align: right;">
+             style="width: 95%; padding: 12px; margin-bottom: 12px; text-align: right; font-size: 18px;">
       <div class="calc-grid">
         <button onclick="appendCalc('7')">7</button>
         <button onclick="appendCalc('8')">8</button>
@@ -111,9 +125,13 @@
 
   <script>
     const apiKey = "80ebd79dab07524406523ea3b84990e09031020ad32639b27fd1469b775e1e3c";
-    const baseURL = "http://localhost/HyperPanel/verify.php";
 
-    // Auto-check on load if already logged in
+    // Switch between localhost (XAMPP) and ngrok
+    const localURL = "http://localhost/HyperPanel/verify.php";
+    const ngrokURL = "https://gorillian-nestor-undubiously.ngrok-free.dev/HyperPanel/verify.php";
+    const baseURL = (window.location.hostname === "localhost") ? localURL : ngrokURL;
+
+    // Auto-check on load
     window.onload = function() {
       const savedKey = localStorage.getItem("licenseKey");
       if (savedKey) {
@@ -138,11 +156,11 @@
             localStorage.setItem("licenseKey", licenseKey);
             showCalculator();
           } else {
-            message.textContent = "Access denied: " + data.message;
+            message.textContent = "❌ Access denied: " + data.message;
           }
         })
         .catch(err => {
-          message.textContent = "Request failed: " + err;
+          message.textContent = "⚠️ Request failed: " + err;
         });
     }
 
@@ -170,7 +188,7 @@
       document.getElementById("calcDisplay").value = "";
       document.getElementById("calculator").style.display = "none";
       document.getElementById("license-form").style.display = "block";
-      document.getElementById("message").textContent = "Logged out successfully.";
+      document.getElementById("message").textContent = "✅ Logged out successfully.";
     }
   </script>
 </body>
